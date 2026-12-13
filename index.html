@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haatly | Quick Commerce</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f7f5;color:#17251c}
+header{background:#087c45;color:white;padding:20px}
+.logo{font-size:28px;font-weight:bold}
+header p{margin-top:5px;font-size:13px}
+.location{background:white;color:#222;padding:12px;margin-top:15px;border-radius:10px}
+.container{max-width:1100px;margin:auto;padding:20px}
+h2{margin:20px 0}
+.search{width:100%;padding:15px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+.categories{display:flex;gap:10px;overflow:auto;margin:20px 0}
+.categories button{padding:11px 18px;border:0;border-radius:20px;background:white;cursor:pointer;white-space:nowrap}
+.categories button.active{background:#087c45;color:white}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.card{background:white;border-radius:14px;padding:15px;box-shadow:0 2px 8px #0001}
+.emoji{font-size:45px;text-align:center;padding:15px}
+.card h3{font-size:16px;margin:8px 0}
+.bn{color:#777;font-size:13px}
+.price{font-weight:bold;color:#087c45;margin:12px 0}
+.card button,.checkout button{background:#087c45;color:white;border:0;padding:11px;border-radius:8px;width:100%;cursor:pointer}
+.cart{background:white;margin-top:30px;padding:20px;border-radius:14px}
+.cart-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}
+.total{font-size:20px;font-weight:bold;margin:15px 0}
+.checkout input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+footer{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🛒 HAATLY</div>
+<p>Your Daily Essentials, Delivered Fast.</p>
+<div class="location">📍 Delivering to: Dhaka, Bangladesh</div>
+</header>
+
+<div class="container">
+
+<h2>What do you need today?</h2>
+
+<input class="search" id="search"
+placeholder="Search groceries, fruits, snacks..."
+oninput="renderProducts()">
+
+<div class="categories" id="categories">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Grocery',this)">Grocery</button>
+<button onclick="filter('Dairy',this)">Dairy & Eggs</button>
+<button onclick="filter('Fruits',this)">Fruits & Vegetables</button>
+<button onclick="filter('Snacks',this)">Snacks</button>
+<button onclick="filter('Personal',this)">Personal Care</button>
+</div>
+
+<h2>Popular Products</h2>
+<div class="products" id="products"></div>
+
+<div class="cart" id="cart">
+<h2>🛒 Your Cart</h2>
+<div id="cartItems">Your cart is empty.</div>
+<div class="total" id="total">Total: ৳0</div>
+
+<div class="checkout">
+<h2>Checkout</h2>
+<input id="customer" placeholder="Your full name">
+<input id="phone" placeholder="Mobile number">
+<input id="address" placeholder="Delivery address in Dhaka">
+<button onclick="placeOrder()">Place Order (Demo)</button>
+</div>
+</div>
+
+</div>
+
+<footer>
+<strong>HAATLY</strong>
+<p>Quick Commerce for Bangladesh 🇧🇩</p>
+<p>© 2026 Haatly. All rights reserved.</p>
+</footer>
+
+<script>
+
+const products = [
+{id:1,name:"Miniket Rice",bn:"মিনিকেট চাল",price:85,emoji:"🍚",cat:"Grocery"},
+{id:2,name:"Soybean Oil",bn:"সয়াবিন তেল",price:175,emoji:"🛢️",cat:"Grocery"},
+{id:3,name:"Fresh Milk",bn:"পাস্তুরিত দুধ",price:95,emoji:"🥛",cat:"Dairy"},
+{id:4,name:"Farm Eggs",bn:"ডিম",price:155,emoji:"🥚",cat:"Dairy"},
+{id:5,name:"Potato",bn:"আলু",price:40,emoji:"🥔",cat:"Fruits"},
+{id:6,name:"Tomato",bn:"টমেটো",price:45,emoji:"🍅",cat:"Fruits"},
+{id:7,name:"Banana",bn:"কলা",price:60,emoji:"🍌",cat:"Fruits"},
+{id:8,name:"Apple",bn:"আপেল",price:180,emoji:"🍎",cat:"Fruits"},
+{id:9,name:"Cookies",bn:"বিস্কুট",price:50,emoji:"🍪",cat:"Snacks"},
+{id:10,name:"Potato Chips",bn:"চিপস",price:35,emoji:"🍟",cat:"Snacks"},
+{id:11,name:"Shampoo",bn:"শ্যাম্পু",price:120,emoji:"🧴",cat:"Personal"},
+{id:12,name:"Facial Tissue",bn:"টিস্যু",price:65,emoji:"🧻",cat:"Personal"}
+];
+
+let cart={};
+let currentCategory="All";
+
+function renderProducts(){
+const search=document.getElementById("search").value.toLowerCase();
+
+const filtered=products.filter(p=>
+(currentCategory==="All"||p.cat===currentCategory)&&
+(p.name.toLowerCase().includes(search)||p.bn.includes(search))
+);
+
+document.getElementById("products").innerHTML=filtered.map(p=>`
+<div class="card">
+<div class="emoji">${p.emoji}</div>
+<h3>${p.name}</h3>
+<div class="bn">${p.bn}</div>
+<div class="price">৳${p.price}</div>
+<button onclick="addToCart(${p.id})">+ Add to Cart</button>
+</div>
+`).join("");
+}
+
+function filter(category,button){
+currentCategory=category;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+renderProducts();
+}
+
+function addToCart(id){
+cart[id]=(cart[id]||0)+1;
+renderCart();
+}
+
+function changeQty(id,amount){
+cart[id]+=amount;
+if(cart[id]<=0)delete cart[id];
+renderCart();
+}
+
+function renderCart(){
+let html="";
+let total=0;
+
+Object.keys(cart).forEach(id=>{
+const p=products.find(x=>x.id==id);
+const qty=cart[id];
+total+=p.price*qty;
+
+html+=`
+<div class="cart-item">
+<span>${p.name} × ${qty}</span>
+<span>
+৳${p.price*qty}
+<button onclick="changeQty(${id},-1)">−</button>
+<button onclick="changeQty(${id},1)">+</button>
+</span>
+</div>`;
+});
+
+document.getElementById("cartItems").innerHTML=html||"Your cart is empty.";
+document.getElementById("total").innerText="Total: ৳"+total;
+}
+
+function placeOrder(){
+const name=document.getElementById("customer").value;
+const phone=document.getElementById("phone").value;
+const address=document.getElementById("address").value;
+
+if(!Object.keys(cart).length){
+alert("Please add products to your cart.");
+return;
+}
+
+if(!name||!phone||!address){
+alert("Please complete your delivery information.");
+return;
+}
+
+alert("Demo order successful! Backend and real payment are not connected yet.");
+}
+
+renderProducts();
+renderCart();
+
+</script>
+</body>
+</html>
